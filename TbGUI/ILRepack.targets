@@ -1,0 +1,36 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Target
+    Name="TbFILRepack"
+    AfterTargets="Publish"
+    Condition="'$(Configuration)' == 'Release' and '$(EnableILRepack)' == 'true'">
+
+    <ItemGroup>
+      <TbRepackInput Include="$(PublishDir)tbui.dll" />
+      <TbRepackInput Include="$(PublishDir)Chiimiko.Thunderbolt.PnP.dll" />
+      <TbRepackInput Include="$(PublishDir)Newtonsoft.Json.dll" />
+    </ItemGroup>
+
+    <ILRepack
+      Parallel="true"
+      Internalize="false"
+      InputAssemblies="@(TbRepackInput)"
+      TargetKind="SameAsPrimaryAssembly"
+      OutputFile="$(PublishDir)tbui.merged.dll"
+      LibraryPath="$(PublishDir)"
+      DebugInfo="false"
+      CopyAttributes="false"
+      XmlDocumentation="false" />
+
+    <Copy
+      SourceFiles="$(PublishDir)tbui.merged.dll"
+      DestinationFiles="$(PublishDir)tbui.dll" />
+
+    <Delete Files="$(PublishDir)tbui.merged.dll;$(PublishDir)Chiimiko.Thunderbolt.PnP.dll;$(PublishDir)Newtonsoft.Json.dll" />
+
+    <Exec
+      Command="powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\Build\Remove-TbFDependency.ps1&quot; -DepsPath &quot;$(PublishDir)tbui.deps.json&quot; -AssemblyName &quot;Chiimiko.Thunderbolt.PnP&quot;" />
+
+    <Exec
+      Command="powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\Build\Remove-TbFDependency.ps1&quot; -DepsPath &quot;$(PublishDir)tbui.deps.json&quot; -AssemblyName &quot;Newtonsoft.Json&quot;" />
+  </Target>
+</Project>
