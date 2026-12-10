@@ -33,6 +33,7 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
     </PackageReference>
+    <ProjectReference Include="..\TbLogProxy\TbLogProxy.csproj" />
   </ItemGroup>
   <Import Project="ILRepack.targets" />
 </Project>
