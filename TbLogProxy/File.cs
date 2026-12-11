@@ -23,35 +23,39 @@ public class File : ILogs
     /// <inheritdoc cref="System.IO.File.ReadAllText(string)"/>
     public static string ReadAllText(string path)
     {
-        ILogs.Info("", "[FileSystem]", "[Read]");
+        ILogs.Info($"Read texts: \"{path}\"", "[FileSystem]", "[Read]");
         return System.IO.File.ReadAllText(path);
     }
 
     /// <inheritdoc cref="System.IO.File.ReadAllTextAsync(string,CancellationToken)"/>
     public static async Task<string> ReadAllTextAsync(string path, CancellationToken cancellationToken)
     {
-        ILogs.Info("", "[FileSystem]", "[ReadAsync]");
+        ILogs.Info($"Read texts async: \"{path}\"", "[FileSystem]", "[ReadAsync]");
         return await System.IO.File.ReadAllTextAsync(path, cancellationToken);
     }
 
     /// <inheritdoc cref="System.IO.File.Exists(string)"/>
     public static bool Exists(string path)
     {
-        ILogs.Info("", "[FileSystem]", "[Exists]");
-        return System.IO.File.Exists(path);
+        var b = System.IO.File.Exists(path);
+        if (b)
+            ILogs.Info($"File exists: \"{path}\"", "[FileSystem]", "[Exists]");
+        else
+            ILogs.Warning($"File does not exist: \"{path}\"", "[FileSystem]", "[Exists]");
+        return b;
     }
 
     /// <inheritdoc cref="System.IO.File.Delete(string)"/>
     public static void Delete(string path)
     {
-        ILogs.Info("", "[FileSystem]", "[Delete]");
+        ILogs.Info($"Delete file: \"{path}\"", "[FileSystem]", "[Delete]");
         System.IO.File.Delete(path);
     }
 
     /// <inheritdoc cref="System.IO.File.Move(string,string)"/>
     public static void Move(string source, string destination)
     {
-        ILogs.Info("", "[FileSystem]", "[Move]");
+        ILogs.Info($"Move file \"{source}\" to \"{destination}\"", "[FileSystem]", "[Move]");
         System.IO.File.Move(source, destination);
     }
 }
