@@ -110,10 +110,19 @@ public sealed class TransferService(
         CancellationToken cancellationToken = default)
     {
         if (!peer.IsReady || !peer.IsTrusted)
-            throw new InvalidOperationException("对端设备尚未完成检测或配对。");
+        {
+            var e = new InvalidOperationException("对端设备尚未完成检测或配对。");
+            ILogs.Error($"Not connected to peer: {e.Message}", "[Connection]", "[TransferService]");
+            throw e;
+        }
 
         if (paths.Count is < 1 or > MaximumFileCount)
-            throw new ArgumentOutOfRangeException(nameof(paths));
+        {
+            var e = new ArgumentOutOfRangeException(nameof(paths));
+            ILogs.Error($"Count of ready-to-send files is zero or out of maximum file count: {e.Message}",
+                "[FileSystem]", "[TransferService]");
+            throw e;
+        }
 
         var sources = new List<(string Path, TransferFileDescriptor Descriptor)>();
         var totalBytes = 0L;
@@ -124,10 +133,16 @@ public sealed class TransferService(
             var info = new FileInfo(fullPath);
 
             if (!info.Exists)
+            {
+                ILogs.Error($"Files not found: {fullPath}", "[FileSystem]", "[TransferService]");
                 throw new FileNotFoundException("待发送文件不存在。", fullPath);
+            }
 
             if (info.Length > MaximumFileLength)
+            {
+                ILogs.Error("Size of files are out of 4,398,046,511,104 bytes", "[FileSystem]");
                 throw new InvalidDataException($"文件过大：{info.Name}");
+            }
 
             await using var input = new FileStream(
                 fullPath,
@@ -159,6 +174,7 @@ public sealed class TransferService(
         using var client = new TcpClient(AddressFamily.InterNetwork);
         client.NoDelay = true;
 
+        ILogs.Info("Connect...", "[Connection]", "[TransferService]");
         await client.ConnectAsync(
             IPAddress.Parse(peer.IPv4Address),
             peer.TransferPort,
@@ -172,7 +188,8 @@ public sealed class TransferService(
                 IdentityService.GetFingerprint(certificate).Equals(
                     peer.CertificateFingerprint,
                     StringComparison.OrdinalIgnoreCase));
-
+        
+        ILogs.Info("Wait authentication", "[Authentication]", "[TransferService]");
         await ssl.AuthenticateAsClientAsync(
             new SslClientAuthenticationOptions
             {

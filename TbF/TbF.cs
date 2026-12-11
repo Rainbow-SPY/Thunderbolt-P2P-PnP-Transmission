@@ -28,6 +28,7 @@ public sealed class TbF : IAsyncDisposable
         }
         catch (Exception exception)
         {
+            ILogs.Error($"initialize failed: {exception.Message} \r\n\t{exception.StackTrace}\r\n\t{exception.InnerException}","[Initialization]","[Identity]");
             throw new TbFailureException(
                 "本机身份初始化失败。",
                 FailureContext.Create(

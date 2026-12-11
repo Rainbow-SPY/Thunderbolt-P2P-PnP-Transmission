@@ -1,4 +1,3 @@
-
 namespace Chiimiko.Thunderbolt.PnP.Identity;
 
 public sealed class TrustedPeerStore(string dataDirectory)
@@ -22,8 +21,10 @@ public sealed class TrustedPeerStore(string dataDirectory)
             {
                 var json = await File.ReadAllTextAsync(_path, cancellationToken);
                 var peers = JsonConvert.DeserializeObject<Dictionary<Guid, TrustedPeerInfo>>(
-                    json,
-                    JsonDefaults.Settings);
+                    json, JsonDefaults.Settings);
+                // ReSharper disable once RedundantTypeArgumentsInsideNameof
+                ILogs.Info(
+                    $"Deserialize json objects with {nameof(Dictionary<Guid, TrustedPeerInfo>)} & none formatting & camelcase contract resolver.");
 
                 lock (_sync)
                     _peers = peers ?? [];
@@ -59,7 +60,7 @@ public sealed class TrustedPeerStore(string dataDirectory)
 
         try
         {
-            var snapshot = new Dictionary<Guid, TrustedPeerInfo>();
+            Dictionary<Guid, TrustedPeerInfo> snapshot;
 
             lock (_sync)
             {
