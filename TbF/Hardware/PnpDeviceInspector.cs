@@ -1,4 +1,3 @@
-
 namespace Chiimiko.Thunderbolt.PnP.Hardware;
 
 public sealed class PnpDeviceInspector
@@ -11,8 +10,9 @@ public sealed class PnpDeviceInspector
     {
         using var searcher = new ManagementObjectSearcher(
             "SELECT Name, PNPDeviceID, Service, Status, ConfigManagerErrorCode, CompatibleID, HardwareID FROM Win32_PnPEntity");
-
+        ILogs.Info("Enumerating devices from a new Management Server", "[Devices]", "[EnumerateDevices]");
         using var collection = searcher.Get();
+        ILogs.Info("Getting devices returned", "[Devices]", "[EnumerateDevices]");
         var devices = new List<PnpDeviceSnapshot>();
 
         foreach (var entry in collection)

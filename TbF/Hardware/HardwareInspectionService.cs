@@ -1,4 +1,3 @@
-
 namespace Chiimiko.Thunderbolt.PnP.Hardware;
 
 public sealed class HardwareInspectionService
@@ -22,6 +21,7 @@ public sealed class HardwareInspectionService
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
+            ILogs.Error("USB device inspection failed", "[Device]");
             throw new TbFailureException(
                 "USB4 设备检查失败。",
                 FailureContext.Create(
