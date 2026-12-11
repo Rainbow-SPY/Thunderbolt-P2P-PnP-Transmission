@@ -29,3 +29,4 @@ global using Chiimiko.Thunderbolt.PnP.Network;
 global using Chiimiko.Thunderbolt.PnP.Transfer;
 global using File = Chiimiko.Thunderbolt.PnP.LogProxy.File;
 global using Directory = Chiimiko.Thunderbolt.PnP.LogProxy.Directory;
+global using NetworkInterface = System.Net.NetworkInformation.NetworkInterface;

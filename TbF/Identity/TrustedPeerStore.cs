@@ -1,16 +1,13 @@
 
 namespace Chiimiko.Thunderbolt.PnP.Identity;
 
-public sealed class TrustedPeerStore
+public sealed class TrustedPeerStore(string dataDirectory)
 {
-    private readonly string _path;
+    private readonly string _path = Path.Combine(dataDirectory, "Config", "TrustedPeers.json");
     private readonly SemaphoreSlim _gate = new(1, 1);
-    private readonly object _sync = new();
+    private readonly Lock _sync = new();
     private Dictionary<Guid, TrustedPeerInfo> _peers = [];
     private bool _initialized;
-
-    public TrustedPeerStore(string dataDirectory) =>
-        _path = Path.Combine(dataDirectory, "Config", "TrustedPeers.json");
 
     public async Task InitializeAsync(CancellationToken cancellationToken = default)
     {

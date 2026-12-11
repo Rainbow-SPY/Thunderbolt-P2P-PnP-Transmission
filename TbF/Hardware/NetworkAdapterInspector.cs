@@ -1,4 +1,3 @@
-
 namespace Chiimiko.Thunderbolt.PnP.Hardware;
 
 public sealed class NetworkAdapterInspector
